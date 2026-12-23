@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Кубик-аркада: игры про кубсаты</title><meta name="description" content="A games hub about CubeSats for children of a winter space camp. The child picks a tile and plays: a gravity slingshot in the spirit of Angry Birds, a tower defense against radio jammers, a mission builder that assembles a satellite from modules, three quiz sessions with voiced questions, and a 3D CubeSat assembly simulator. Bright cartoon style on a dark starry background, in Russian and English, with stars saved per game."><style>
+@font-face{font-family:Unbounded;src:url(/assets/fonts/e30bf6a6063b6a47.woff2);font-weight:200 900;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Unbounded;src:url(/assets/fonts/22f9b928aa3928a8.woff2);font-weight:200 900;unicode-range:U+0000-00FF,U+2000-206F,U+2122,U+2212}
+@font-face{font-family:NunitoB;src:url(/assets/fonts/1116e3fb69b32a6d.woff2);font-weight:900}
+html,body{margin:0;height:100%;background:#0d0a2c;overflow:hidden}body{display:grid;place-items:center}canvas{display:block;width:min(100vw,177.78vh);height:min(56.25vw,100vh);touch-action:none;user-select:none}#ov{position:fixed;inset:0;background:#0d0a2c;z-index:5}#ov[hidden]{display:none}
+#bar{position:absolute;top:0;left:0;right:0;height:52px;display:flex;align-items:center;gap:14px;padding:0 12px;box-sizing:border-box;background:#17114a;border-bottom:4px solid #0a0820}
+#bar button{font:900 15px Unbounded,sans-serif;color:#1a1440;background:#ffd23f;border:4px solid #1a1440;border-radius:22px;padding:6px 16px;cursor:pointer;white-space:nowrap}
+#bar button:hover,#bar button:focus-visible{background:#b8f03c;outline:none}#bar #fs{background:#fff;margin-left:auto}
+#ttl{font:900 16px Unbounded,sans-serif;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ov iframe{position:absolute;top:52px;left:0;width:100%;height:calc(100% - 52px);border:0;background:#0d0a2c}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style></head><body><canvas id="c" aria-label="Игра-проверка про спутники"></canvas>
+<nav class="sr" id="list" aria-label="Игры"></nav>
+<div id="ov" hidden><div id="bar"><button id="back" type="button">← Все игры</button><span id="ttl"></span><button id="fs" type="button">На весь экран</button></div></div>
+<script>window.HUBSTORE = {};</script>
+<script src="/js/art.js"></script>
+<script src="/js/heroes.js"></script>
+<script src="/js/extras.js"></script>
+<script src="/js/kit.js"></script>
+<script src="/js/hub.js"></script>
+
+</body></html>
