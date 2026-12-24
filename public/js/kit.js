@@ -79,7 +79,7 @@ window.KIT = (function () {
   };
   // level picker shared by the arcade games: o = { title, sub, n, stars: [..], cols, onPick, names }
   K.levels = (o, u) => {
-    const cols = o.cols || 5, rows = Math.ceil(o.n / cols), open = Math.min(o.n, o.stars.filter(s => s > 0).length + 1), gx = 250, gy = 230, x0 = 960 - (cols - 1) * gx / 2, y0 = 470 - (rows - 1) * gy / 2 + 60;
+    const cols = o.cols || 5, rows = Math.ceil(o.n / cols), open = Math.min(o.n, o.stars.filter(s => s > 0).length + 1), gx = o.gx || 250, gy = 230, x0 = 960 - (cols - 1) * gx / 2, y0 = 470 - (rows - 1) * gy / 2 + 60;
     txt(c, o.title, 960, 150, 110, { col: C.yellow, k: spr(u, 2.4, .5), rot: -.02, max: 1500 }); txt(c, o.sub, 960, 255, 44, { font: F.txt, col: '#cfd5ee', lw: 10, k: spr(u - .15, 2.4, .6), max: 1600 });
     for (let i = 0; i < o.n; i++) {
       const x = x0 + (i % cols) * gx, y = y0 + Math.floor(i / cols) * gy, can = i < open || K.cheat, k = spr(u - .2 - i * .04, 2.6, .55); if (k <= 0) continue;
