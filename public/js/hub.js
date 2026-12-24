@@ -3,24 +3,21 @@
   const A = window.ART, CH = window.CH, K = window.KIT, { C, PI, TAU, clamp, lerp, spr, rnd, F, rr, card, txt } = A, { c, W, H } = K;
   // max: how many stars (arcade) or levels (session) the game has; 0 = no score
   const GAMES = [
-    { id: 'ab', src: 'games/ab.html', max: 30, row: 0, ru: ['ГРАВИТАЦИОННАЯ РОГАТКА', 'Запусти Кубика вокруг планет и сбей Глушил'], en: ['GRAVITY SLINGSHOT', 'Fling Kubik around the planets and pop the Jammers'] },
-    { id: 'td', src: 'games/td.html', max: 9, row: 0, ru: ['ЗАЩИТА СИГНАЛА', 'Расставь антенны и не дай заглушить связь'], en: ['SIGNAL DEFENCE', 'Place antennas and keep the link alive'] },
-    { id: 'mb', src: 'games/mb.html', max: 24, row: 0, ru: ['КОНСТРУКТОР МИССИЙ', 'Собери спутник под задание и посчитай энергию'], en: ['MISSION BUILDER', 'Build a satellite for the task and count the energy'] },
-    { id: 'sim', src: 'sim/index.html', max: 0, row: 0, ru: ['СИМУЛЯТОР СБОРКИ', 'Собери настоящий кубсат в 3D, деталь за деталью'], en: ['ASSEMBLY SIMULATOR', 'Build a real CubeSat in 3D, part by part'] },
-    { id: 's1', src: 'games/s1.html', max: 5, row: 1, ru: ['СЕАНС 1. БИП-БИП', 'Первое знакомство со спутниками'], en: ['SESSION 1. BEEP-BEEP', 'A first look at satellites'] },
-    { id: 's2', src: 'games/s2.html', max: 5, row: 1, ru: ['СЕАНС 2. ОРБИТА', 'Почему спутник не падает'], en: ['SESSION 2. ORBIT', 'Why a satellite does not fall'] },
-    { id: 's3', src: 'games/s3.html', max: 5, row: 1, ru: ['СЕАНС 3. СБОРКА', 'Провода, питание и чек-лист'], en: ['SESSION 3. ASSEMBLY', 'Wires, power and the checklist'] },
+    { id: 'td', key: 'td2', src: 'games/td.html', max: 30, ru: ['ЗАЩИТА СИГНАЛА', 'Кампания на Луне: башни, отряды капибар и десять миссий'], en: ['SIGNAL DEFENCE', 'A Moon campaign: towers, capybara squads and ten missions'] },
+    { id: 'ab', src: 'games/ab.html', max: 48, ru: ['ГРАВИТАЦИОННАЯ РОГАТКА', 'Запусти спутник вокруг планет и сбей всех Глушил'], en: ['GRAVITY SLINGSHOT', 'Fling a satellite around the planets and pop the Jammers'] },
+    { id: 'race', src: 'games/race.html', max: 24, ru: ['ГОНКИ РАКЕТ', 'Облетай астероиды, лови топливо и приди первым'], en: ['ROCKET RACE', 'Dodge asteroids, grab fuel and finish first'] },
+    { id: 'mb', src: 'games/mb.html', max: 24, ru: ['КОНСТРУКТОР МИССИЙ', 'Собери спутник под задание и посчитай энергию'], en: ['MISSION BUILDER', 'Build a satellite for the task and count the energy'] },
+    { id: 'sim', src: 'sim/index.html', max: 0, ru: ['СИМУЛЯТОР СБОРКИ', 'Собери настоящий кубсат в 3D, деталь за деталью'], en: ['ASSEMBLY SIMULATOR', 'Build a real CubeSat in 3D, part by part'] },
   ];
   const S = { ru: { title: 'КУБСАТ-АРКАДА', sub: 'Выбери игру и собери все звёзды', quiz: 'СЕАНСЫ СВЯЗИ: ВОПРОСЫ С ГОЛОСОМ', lv: 'уровни', back: '← Все игры', fs: 'На весь экран', all: 'ВСЕ ЗВЁЗДЫ' },
     en: { title: 'CUBESAT ARCADE', sub: 'Pick a game and collect every star', quiz: 'RADIO SESSIONS: VOICED QUESTIONS', lv: 'levels', back: '← All games', fs: 'Full screen', all: 'ALL STARS' } }, L = k => S[K.lang][k];
   const sum = a => (Array.isArray(a) ? a : []).reduce((s, v) => s + (v || 0), 0), prog = {};
-  const read = () => GAMES.forEach(g => { prog[g.id] = g.row ? Math.max(prog[g.id] || 0, +K.load(g.id, 0) || 0) : sum(K.load(g.id, [])); }); read();
+  const read = () => GAMES.forEach(g => { prog[g.id] = sum(K.load(g.key || g.id, [])); }); read();
   // ---------- the frame over the hub ----------
   const ov = document.getElementById('ov'), ttl = document.getElementById('ttl'), back = document.getElementById('back'), fs = document.getElementById('fs'), list = document.getElementById('list');
   let cur = null, fr = null, t0 = 0, poll = 0;
   function peek() { // read what the open game exposes: session levels passed and the language picked inside it
     try { const s = fr && fr.contentWindow && fr.contentWindow.GAME && fr.contentWindow.GAME.s; if (!s) return;
-      if (cur.row && s.passed > (prog[cur.id] || 0)) { prog[cur.id] = s.passed; K.save(cur.id, s.passed); }
       if ((s.lang === 'ru' || s.lang === 'en') && s.lang !== K.lang) K.setLang(s.lang); } catch (e) {}
   }
   function open(g) { if (cur) return; cur = g; fr = document.createElement('iframe'); fr.title = g[K.lang][0]; fr.allow = 'fullscreen; autoplay'; const pg = window.PAGES && window.PAGES[g.id]; if (pg) fr.srcdoc = pg; else fr.src = g.src; ov.appendChild(fr); ov.hidden = false; ttl.textContent = g[K.lang][0]; back.textContent = L('back'); fs.textContent = L('fs'); poll = setInterval(peek, 700); fr.addEventListener('load', () => { try { fr.contentWindow.focus(); } catch (e) {} }); }
@@ -40,6 +37,8 @@
       c.strokeStyle = '#e8ecff'; c.lineWidth = 9; c.lineJoin = 'round'; for (const [i, j] of [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]]) { c.beginPath(); c.moveTo(V[i][0], V[i][1]); c.lineTo(V[j][0], V[j][1]); c.stroke(); } card(c, w * .24, -h * .4, 92, 54, { r: 20, col: C.yellow, sh: 0, lw: 5 }); txt(c, '3D', w * .24 + 46, -h * .4 + 29, 28, { lw: 0, col: C.ink }); },
     s1(w, h, t) { CH.ded(c, -w * .1, h * .1, { s: .36, t, beep: Math.sin(t * 5) > .3 ? 1 : 0 }); for (let i = 0; i < 3; i++) { const k = (t * .7 + i / 3) % 1; c.beginPath(); c.arc(w * .1, -h * .05, 30 + k * 110, -.6, .6); c.strokeStyle = C.yellow; c.globalAlpha = 1 - k; c.lineWidth = 9; c.lineCap = 'round'; c.stroke(); } c.globalAlpha = 1; },
     s2(w, h, t) { globe(0, h * .1, 58, C.sky); c.beginPath(); c.ellipse(0, h * .1, w * .34, h * .34, 0, 0, TAU); c.setLineDash([4, 18]); c.lineCap = 'round'; c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 7; c.stroke(); c.setLineDash([]); const a = t * .9; CH.kubik(c, Math.cos(a) * w * .34, h * .1 + Math.sin(a) * h * .34, 110, { t, face: 'happy', yaw: Math.cos(a) * .5 }); },
+    race(w, h, t) { const rk = (x, y, col, k) => { c.save(); c.translate(x, y); c.rotate(PI / 2 - .25); c.scale(k, k); c.beginPath(); c.moveTo(-14, 40); c.quadraticCurveTo(0, 46 + 70 * (1 + .2 * Math.sin(t * 30 + x)), 14, 40); c.closePath(); c.fillStyle = C.orange; c.fill(); for (const sx of [-1, 1]) { c.beginPath(); c.moveTo(sx * 18, 10); c.lineTo(sx * 42, 46); c.lineTo(sx * 18, 38); c.closePath(); c.fillStyle = col; c.fill(); CH.ink(c, 6); } c.beginPath(); c.moveTo(0, -62); c.bezierCurveTo(28, -36, 26, 16, 20, 44); c.lineTo(-20, 44); c.bezierCurveTo(-26, 16, -28, -36, 0, -62); c.closePath(); c.fillStyle = C.white; c.fill(); CH.ink(c, 7); c.save(); c.clip(); c.fillStyle = col; c.fillRect(-30, -64, 60, 28); c.restore(); CH.el(c, 0, -6, 12, 12, C.sky, 5); c.restore(); };
+      for (let i = 0; i < 6; i++) { const x = ((rnd(i) * w * 1.4 - t * 300 * (.5 + rnd(i + 3))) % (w * 1.4) + w * 1.4) % (w * 1.4) - w * .7; c.fillStyle = 'rgba(255,255,255,.5)'; c.fillRect(x, (rnd(i + 9) - .5) * h, 40, 5); } rk(-w * .22 + Math.sin(t * 1.3) * 20, h * .2, C.pink, .8); rk(w * .12 + Math.sin(t * 1.7 + 1) * 26, -h * .12, C.orange, 1); CH.el(c, w * .36, h * .2, 26, 22, '#8f8aa8', 6); },
     s3(w, h, t) { CH.part(c, 'esp', -w * .16, h * .04, .5, t, {}); CH.part(c, 'wires', w * .2, h * .04, .46, t, {}); },
   };
   function tile(g, x, y, w, h, u, i) {
@@ -52,12 +51,10 @@
     c.restore();
   }
   function frame() {
-    if (cur) { K.music = ''; return; } K.music = 'lobby'; K.space(); const u = K.T - t0, all = GAMES.filter(g => !g.row).reduce((s, g) => s + (prog[g.id] || 0), 0), top = GAMES.filter(g => !g.row).reduce((s, g) => s + g.max, 0);
+    if (cur) { K.music = ''; return; } K.music = 'lobby'; K.space(); const u = K.T - t0, all = GAMES.reduce((s, g) => s + (prog[g.id] || 0), 0), top = GAMES.reduce((s, g) => s + g.max, 0);
     txt(c, L('title'), 80, 92, 86, { al: 'left', col: C.yellow, k: spr(u, 2.4, .5), max: 1000 }); txt(c, L('sub'), 84, 168, 36, { al: 'left', font: F.txt, col: '#cfd5ee', lw: 9, max: 900 });
-    card(c, 1100, 28, 250, 60, { r: 30, col: all >= top ? C.lime : C.white, sh: 0, lw: 6 }); txt(c, '★ ' + all + ' / ' + top, 1225, 60, 30, { lw: 0, col: C.ink, font: F.txt });
-    GAMES.filter(g => !g.row).forEach((g, i) => tile(g, 285 + i * 450, 430, 420, 400, u, i));
-    txt(c, L('quiz'), 84, 690, 30, { al: 'left', col: '#b9b3ff', lw: 8, k: spr(u - .5, 2.4, .6) });
-    GAMES.filter(g => g.row).forEach((g, i) => tile(g, 368 + i * 592, 870, 566, 250, u, i + 4));
+    GAMES.forEach((g, i) => tile(g, 345 + (i % 3) * 615, 430 + Math.floor(i / 3) * 420, 580, 390, u, i));
+    const k = spr(u - .6, 2.6, .55); if (k > 0) { c.save(); c.translate(1575, 850); c.scale(k, k); card(c, -290, -195, 580, 390, { r: 40, col: all >= top ? C.lime : '#2a1f6b' }); CH.kubik(c, -130, 10 + Math.sin(K.T * 2.4) * 8, 300, { t: K.T, face: 'happy', yaw: .5 }); txt(c, L('all'), 110, -70, 30, { col: C.white, lw: 0, max: 280 }); txt(c, '★ ' + all, 110, 10, 80, { col: C.yellow, lw: 14 }); txt(c, (K.lang === 'ru' ? 'из ' : 'of ') + top, 110, 90, 36, { col: '#cfd5ee', lw: 0, font: F.txt }); c.restore(); }
     K.corner(true);
   }
   K.run({ frame });
